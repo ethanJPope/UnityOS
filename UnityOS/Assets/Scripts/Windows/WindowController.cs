@@ -11,6 +11,13 @@ public class WindowController : MonoBehaviour, IPointerDownHandler
 
     private bool isMinimized = false;
 
+    private bool isMaximized = false;
+    private Vector2 savedAnchoredPosition;
+    private Vector2 savedSizeDelta;
+    private Vector2 savedAnchorMin;
+    private Vector2 savedAnchorMax;
+    private Vector2 savedPivot;
+
     private void Reset()
     {
         if (windowRect == null)
@@ -53,7 +60,39 @@ public class WindowController : MonoBehaviour, IPointerDownHandler
 
     public void ToggleMaximize()
     {
-        Debug.Log("Maximize is not implemented yet.");
+        if (windowRect == null) return;
+
+        if (!isMaximized)
+        {
+            savedAnchoredPosition = windowRect.anchoredPosition;
+            savedSizeDelta = windowRect.sizeDelta;
+            savedAnchorMin = windowRect.anchorMin;
+            savedAnchorMax = windowRect.anchorMax;
+            savedPivot = windowRect.pivot;
+
+            windowRect.anchorMin = Vector2.zero;
+            windowRect.anchorMax = Vector2.one;
+            windowRect.pivot = new Vector2(0.5f, 0.5f);
+            windowRect.anchoredPosition = Vector2.zero;
+            windowRect.sizeDelta = Vector2.zero;
+
+            isMaximized = true;
+        }
+        else
+        {
+            windowRect.anchorMin = savedAnchorMin;
+            windowRect.anchorMax = savedAnchorMax;
+            windowRect.pivot = savedPivot;
+            windowRect.sizeDelta = savedSizeDelta;
+            windowRect.anchoredPosition = savedAnchoredPosition;
+
+            isMaximized = false;
+        }
+    }
+
+    public bool IsMaximized()
+    {
+        return isMaximized;
     }
 
     public void OnPointerDown(PointerEventData eventData)
